@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Design and empirical comparison between Draft 1 (R16 GIPS-PairPhoBERT) and Draft 2 (S3 CA-PEFT-KD).}
+\label{tab:draft_comparison}
+\begin{tabular}{lll}
+\toprule
+Criterion & Draft 1: R16 GIPS-PairPhoBERT & Draft 2: S3 CA-PEFT-KD \\
+\midrule
+Registered PEFT Alignment & SVD subspace + paired loss (no PEFT adapter) & Qwen2.5-3B DoRA Teacher + PhoBERT-v2 KD \\
+Run Host / Fairness & ai1 RTX 4060 Ti (1-suite) & A100-80GB (co-located R01--R05, 4 suites) \\
+Standard Unseen F1 (Best-Dev) & 0.9588 & 0.9574 \\
+Standard Unseen F1 (3-Seed) & 0.9577 $\pm$ 0.0026 & 0.9542 $\pm$ 0.0029 \\
+AUROC (Best-Dev) & 0.9932 & 0.9929 \\
+AI Paraphrase Recall (P) & 0.8472 & 0.8444 \\
+$\Delta$ F1 vs R04 (10k Bootstrap) & +0.0006 (p=0.7697) & +0.0135 (p=0.0004) \\
+$\Delta$ F1 vs R05 (10k Bootstrap) & +0.0126 (p=0.0002) & +0.0070 (p=0.0026) \\
+Compression / Speedup & 1.0$\times$ (PhoBERT-only) & 22.97$\times$ smaller / 18.48$\times$ faster vs T2 \\
+Hard Benchmarks Audited & Standard + 2-Seen OOD & Standard + Hard-Para + Short-2Sent + Adv-Hum. \\
+\bottomrule
+\end{tabular}
+\end{table}

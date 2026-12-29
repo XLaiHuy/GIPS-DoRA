@@ -1,0 +1,37 @@
+{
+  "selected_by": "dev_seen_macro_f1_tiebreak_dev_auroc",
+  "r04_dev_seen_macro_f1_ref": 0.9479,
+  "winner": {
+    "tag": "a0.5_l0.10",
+    "pair_alpha": 0.5,
+    "gips_lambda": 0.1,
+    "dev_macro_f1": 0.9500624609660105,
+    "dev_auroc": 0.9883623059747342,
+    "dev_tpr_at_1pct_fpr": 0.8632058292963908,
+    "r_gips_repr_retained": 99.47,
+    "dir": "/home/ai1/Documents/CaoHuy/GIPS-DoRA-Binary-V2/results/binary_v1/hparam_check/a0.5_l0.10"
+  },
+  "candidates": [
+    {
+      "tag": "a0.5_l0.25",
+      "pair_alpha": 0.5,
+      "gips_lambda": 0.25,
+      "dev_macro_f1": 0.9495395787682526,
+      "dev_auroc": 0.988720739451845,
+      "dev_tpr_at_1pct_fpr": 0.8811213991192911,
+      "r_gips_repr_retained": 99.91,
+      "dir": "/home/ai1/Documents/CaoHuy/GIPS-DoRA-Binary-V2/results/binary_v1/hparam_check/a0.5_l0.25"
+    },
+    {
+      "tag": "a0.5_l0.10",
+      "pair_alpha": 0.5,
+      "gips_lambda": 0.1,
+      "dev_macro_f1": 0.9500624609660105,
+      "dev_auroc": 0.9883623059747342,
+      "dev_tpr_at_1pct_fpr": 0.8632058292963908,
+      "r_gips_repr_retained": 99.47,
+      "dir": "/home/ai1/Documents/CaoHuy/GIPS-DoRA-Binary-V2/results/binary_v1/hparam_check/a0.5_l0.10"
+    }
+  ],
+  "below_r04_by_gt_005": false
+}

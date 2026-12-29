@@ -1,0 +1,10 @@
+\begin{tabular}{lrrrrrrr}
+\hline
+Variant & Best-Dev F1 & 3-Seed F1 & AUROC & TPR@1\% FPR & AI viết lại (P) & R\_GIPS\_repr \% & p vs R04 \\
+\hline
+R04 PhoBERT-v2 (BCE) & 0.9583 & 0.9502 $\pm$ 0.0117 & 0.9914 & 0.8884 & 0.8434 & 7.07 & -- \\
+R16a + Paired Margin (w\_P=2) & 0.9584 & 0.9535 $\pm$ 0.0043 & 0.9910 & 0.8832 & 0.8457 & 6.80 & 0.9481 \\
+R16b + GIPS Subspace Align & 0.9541 & 0.9534 $\pm$ 0.0007 & 0.9926 & 0.8625 & 0.8262 & 99.48 & 0.0066 \\
+R16 GIPS-PairPhoBERT (Full) & 0.9588 & 0.9577 $\pm$ 0.0026 & 0.9932 & 0.8826 & 0.8472 & 99.47 & 0.7697 \\
+\hline
+\end{tabular}

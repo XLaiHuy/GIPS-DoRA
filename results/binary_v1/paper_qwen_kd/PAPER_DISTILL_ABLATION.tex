@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Distillation and student architecture ablation on PhoBERT-v2.}
+\label{tab:distill_ablation}
+\begin{tabular}{lrrrrr}
+\toprule
+Variant & Unseen F1 & AUROC & Human Acc & TPR@1\% FPR & AI Para. (P) \\
+\midrule
+R04 PhoBERT-v2 & 0.9439 & 0.9911 & \textbf{0.9838} & 0.8367 & 0.7738 \\
+S0 KD (Frozen T0) & 0.9522 & 0.9895 & 0.9820 & 0.8630 & 0.8168 \\
+S1 Vanilla KD & 0.9567 & \textbf{0.9929} & \textbf{0.9838} & 0.8769 & 0.8257 \\
+S2 Pair-Only & 0.9552 & 0.9917 & \textbf{0.9838} & \textbf{0.8943} & 0.8305 \\
+S3 CA-PEFT-KD & \textbf{0.9574} & \textbf{0.9929} & 0.9796 & 0.8715 & \textbf{0.8444} \\
+S4 12L-DoRA+KD & 0.9496 & 0.9925 & \textbf{0.9838} & 0.8518 & 0.7986 \\
+\bottomrule
+\end{tabular}
+\end{table}

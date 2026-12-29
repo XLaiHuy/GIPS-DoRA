@@ -1,0 +1,29 @@
+{
+  "selected_by": "dev_seen_macro_f1_tiebreak_dev_auroc",
+  "winner": {
+    "tag": "b0.5_g0.5",
+    "kd_beta": 0.5,
+    "pair_gamma": 0.5,
+    "dev_macro_f1": 0.9486844717138778,
+    "dev_auroc": 0.9876124898791778,
+    "dir": "/teamspace/studios/this_studio/GIPS-DoRA-Binary-V2/results/binary_v1/kd_hparam_check/b0.5_g0.5"
+  },
+  "candidates": [
+    {
+      "tag": "b0.5_g0.5",
+      "kd_beta": 0.5,
+      "pair_gamma": 0.5,
+      "dev_macro_f1": 0.9486844717138778,
+      "dev_auroc": 0.9876124898791778,
+      "dir": "/teamspace/studios/this_studio/GIPS-DoRA-Binary-V2/results/binary_v1/kd_hparam_check/b0.5_g0.5"
+    },
+    {
+      "tag": "b0.5_g0.25",
+      "kd_beta": 0.5,
+      "pair_gamma": 0.25,
+      "dev_macro_f1": 0.9467343725959457,
+      "dev_auroc": 0.9875439445140053,
+      "dir": "/teamspace/studios/this_studio/GIPS-DoRA-Binary-V2/results/binary_v1/kd_hparam_check/b0.5_g0.25"
+    }
+  ]
+}

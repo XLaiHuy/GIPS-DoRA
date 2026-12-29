@@ -1,0 +1,66 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.55cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,backgrounds}
+
+\definecolor{bestbg}{HTML}{E6F4EA}
+\definecolor{oursbg}{HTML}{F3F6FA}
+\definecolor{navy}{HTML}{1F4E79}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\begin{document}
+
+% ===== PAGE 1 =====
+\begin{center}
+  {\Large\bfseries\color{navy} CA-PEFT-KD: Clean Paper Tables \& Figures}\\[4pt]
+  {\small Binary Vietnamese CS AI-Generated Text Detection (Human vs.\ AI) $\cdot$ 5 Seen Train LLMs $\to$ 9 Unseen Test LLMs}\\[2pt]
+  {\footnotesize\color{gray} All results verified offline from A100-80GB co-located runs (Dev-calibrated thresholds, 0\% Test leakage).}
+\end{center}
+\vspace{6pt}
+\hrule
+\vspace{12pt}
+
+\input{tables/tab1_main_phases.tex}
+
+\vspace{18pt}
+\begin{figure}[h!]
+\centering
+\resizebox{0.97\linewidth}{!}{\input{figures/fig1_architecture_tikz.tex}}
+\caption{\textbf{Overview of CA-PEFT-KD.} During offline training, a frozen \texttt{Qwen2.5-3B} teacher equipped with last-8-layer \texttt{DoRA} produces topic-matched logits over same-thesis pairs $(x_H, x_{AI})$. At deployment, only the lightweight \texttt{PhoBERT-v2} student (134M) is executed.}
+\label{fig:arch}
+\end{figure}
+
+\newpage
+
+% ===== PAGE 2 =====
+\input{tables/tab2_ablation_peft_kd.tex}
+
+\vspace{22pt}
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/fig2_confusion_2class.pdf}
+\caption{\textbf{Row-Normalized 2-Label Confusion Matrices on Standard Test ($n=11{,}681$).} S3 preserves $98.0\%$ Human accuracy ($1{,}634/1{,}668$) while cutting missed AI detections from $10.7\%$ (R04) and $8.3\%$ (R05) down to \textbf{7.0\%} ($701/10{,}013$).}
+\label{fig:cm}
+\end{figure}
+
+\newpage
+
+% ===== PAGE 3 =====
+\input{tables/tab3_robustness_4suites.tex}
+
+\vspace{22pt}
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.72\linewidth]{figures/fig3_low_fpr_roc_clean.pdf}
+\caption{\textbf{Macro-Averaged Low-FPR ROC Curve ($0$--$10\%$ FPR, 9 Unseen LLMs).} Under strict academic safety ($\text{FPR} \le 1\%$), CA-PEFT-KD catches \textbf{87.1\%} of AI passages, outperforming Hybrid PhoBERT (85.7\%), PhoBERT-v2 (83.7\%), and TF-IDF+SVM (62.2\%).}
+\label{fig:roc}
+\end{figure}
+
+\end{document}

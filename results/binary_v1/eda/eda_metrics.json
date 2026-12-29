@@ -1,0 +1,154 @@
+{
+  "split_composition": {
+    "Train (294 docs)": {
+      "human": 11402,
+      "g_independent": 3800,
+      "p_heavy": 981,
+      "p_medium": 1494,
+      "p_light": 0
+    },
+    "Dev Seen (39 docs)": {
+      "human": 1729,
+      "g_independent": 1985,
+      "p_heavy": 445,
+      "p_medium": 734,
+      "p_light": 0
+    },
+    "Test Unseen (37 docs)": {
+      "human": 1668,
+      "g_independent": 6060,
+      "p_heavy": 1807,
+      "p_medium": 2146,
+      "p_light": 0
+    },
+    "Stress p_light (test only)": {
+      "human": 0,
+      "g_independent": 0,
+      "p_heavy": 0,
+      "p_medium": 0,
+      "p_light": 1781
+    },
+    "Non-CS OOD (9 docs)": {
+      "human": 624,
+      "g_independent": 0,
+      "p_heavy": 0,
+      "p_medium": 0,
+      "p_light": 0
+    }
+  },
+  "word_count_medians": {
+    "Human (Test)": 114.0,
+    "G (Generated)": 141.0,
+    "P_heavy": 130.0,
+    "P_medium": 121.0,
+    "p_light (Stress)": 113.0,
+    "Non-CS (OOD)": 131.5
+  },
+  "jaccard_similarity": {
+    "P_heavy": {
+      "n": 1807,
+      "mean": 0.3561063019859787,
+      "median": 0.35185185185185186,
+      "pct_gt_085": 0.0
+    },
+    "G (Generated)": {
+      "n": 6060,
+      "mean": 0.4188032070701792,
+      "median": 0.4155844155844156,
+      "pct_gt_085": 0.0
+    },
+    "P_medium": {
+      "n": 2146,
+      "mean": 0.6160284302375642,
+      "median": 0.6144578313253012,
+      "pct_gt_085": 3.3550792171481825
+    },
+    "p_light (Stress)": {
+      "n": 1781,
+      "mean": 0.8846872270524816,
+      "median": 0.912,
+      "pct_gt_085": 72.65581134194274
+    }
+  },
+  "stylometric_zscores_vs_human": {
+    "G (Generated)": {
+      "Mean sent. len (words)": 0.092,
+      "Sent. len Std (burstiness)": -0.427,
+      "Lexical TTR (unique/total)": 0.63,
+      "Comma density (per 100w)": 0.276,
+      "AI discourse markers (/100w)": 1.09,
+      "Digit/symbol rate (/100w)": -0.287
+    },
+    "P_heavy": {
+      "Mean sent. len (words)": 0.753,
+      "Sent. len Std (burstiness)": -0.156,
+      "Lexical TTR (unique/total)": 0.686,
+      "Comma density (per 100w)": 0.133,
+      "AI discourse markers (/100w)": 0.967,
+      "Digit/symbol rate (/100w)": -0.054
+    },
+    "P_medium": {
+      "Mean sent. len (words)": 0.227,
+      "Sent. len Std (burstiness)": -0.183,
+      "Lexical TTR (unique/total)": 0.391,
+      "Comma density (per 100w)": 0.348,
+      "AI discourse markers (/100w)": 0.665,
+      "Digit/symbol rate (/100w)": -0.086
+    },
+    "p_light (Stress)": {
+      "Mean sent. len (words)": 0.044,
+      "Sent. len Std (burstiness)": -0.088,
+      "Lexical TTR (unique/total)": -0.053,
+      "Comma density (per 100w)": 0.079,
+      "AI discourse markers (/100w)": 0.133,
+      "Digit/symbol rate (/100w)": -0.065
+    },
+    "Non-CS Human": {
+      "Mean sent. len (words)": 0.166,
+      "Sent. len Std (burstiness)": 0.157,
+      "Lexical TTR (unique/total)": -0.013,
+      "Comma density (per 100w)": 0.059,
+      "AI discourse markers (/100w)": 0.184,
+      "Digit/symbol rate (/100w)": 0.307
+    }
+  },
+  "tier_separability_auroc": {
+    "H vs G (Generated)": {
+      "stylometric_auroc": 0.8026,
+      "tfidf_auroc": 0.9836
+    },
+    "H vs P_heavy": {
+      "stylometric_auroc": 0.7008,
+      "tfidf_auroc": 0.9675
+    },
+    "H vs P_medium": {
+      "stylometric_auroc": 0.6908,
+      "tfidf_auroc": 0.8604
+    },
+    "H vs p_light (Stress)": {
+      "stylometric_auroc": 0.5579,
+      "tfidf_auroc": 0.6129
+    }
+  },
+  "cross_llm_shift_cosine": {
+    "method": "paired_delta_z_minus_source_human",
+    "mean": 0.8841,
+    "min": 0.6569,
+    "max": 0.9823,
+    "seen_to_unseen_mean": 0.8513
+  },
+  "tfidf_cosine_similarity": {
+    "same_passage_H_AI": {
+      "mean": 0.6749,
+      "median": 0.6841
+    },
+    "diff_doc_H_H": {
+      "mean": 0.0282,
+      "median": 0.0238
+    },
+    "diff_doc_AI_AI": {
+      "mean": 0.0341,
+      "median": 0.0298
+    }
+  }
+}

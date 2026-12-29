@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Qwen2.5-3B Teacher PEFT ablation and leave-out Qwen3.8-27B family-bias check.}
+\label{tab:teacher_ablation}
+\begin{tabular}{lrrrrrr}
+\toprule
+Teacher & Trainable & Unseen F1 & No-Qwen3.8 & AUROC & TPR@1\% FPR & AI Para. (P) \\
+\midrule
+T0 Qwen-3B Frozen & 6,145 & 0.8799 & 0.8773 & 0.9523 & 0.5718 & 0.6678 \\
+T1 Qwen-3B LoRA & 1,644,545 & \textbf{0.9372} & \textbf{0.9348} & \textbf{0.9862} & \textbf{0.8118} & \textbf{0.7794} \\
+T2 Qwen-3B DoRA & 1,681,409 & 0.9353 & 0.9330 & 0.9861 & 0.7990 & 0.7695 \\
+\bottomrule
+\end{tabular}
+\end{table}

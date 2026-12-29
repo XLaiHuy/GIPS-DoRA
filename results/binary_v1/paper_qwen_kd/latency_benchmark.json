@@ -1,0 +1,14 @@
+{
+  "phobert_v2": {
+    "total_params": 134409985,
+    "ms_per_passage": 0.439,
+    "passages_per_sec": 2280.4
+  },
+  "qwen25_3b_dora": {
+    "total_params": 3087620097,
+    "ms_per_passage": 8.103,
+    "passages_per_sec": 123.4
+  },
+  "speedup_x": 18.48,
+  "size_compression_x": 22.97
+}

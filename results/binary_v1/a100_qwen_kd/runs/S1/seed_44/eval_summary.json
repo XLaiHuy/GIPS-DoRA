@@ -1,0 +1,204 @@
+{
+  "run_id": "S1",
+  "teacher_id": "T2",
+  "student_arch": "full_ft",
+  "backbone": "vinai/phobert-base-v2",
+  "seed": 44,
+  "train_samples": 17677,
+  "truncation_rate": {
+    "train": 5.657068507099621e-05,
+    "dev": 0.0,
+    "test": 0.0,
+    "non_cs_human_ood": 0.0,
+    "stress_test_p_light": 0.0
+  },
+  "best_epoch": 5,
+  "patience": 2,
+  "temperature": 2.0,
+  "kd_beta": 0.5,
+  "pair_gamma": 0.0,
+  "dev_macro_f1": [
+    0.9399327658453809,
+    0.9435949488469959,
+    0.9476504976599947,
+    0.9490881766393399,
+    0.9493423136926935
+  ],
+  "learning_rate": 2e-05,
+  "trainable_parameters": 134409985,
+  "decision_threshold": 3.3134469696969706,
+  "dev_seen": {
+    "macro_f1": 0.9493423136926935,
+    "accuracy": 0.9608586334467863,
+    "human_acc": 0.9751301330248697,
+    "auroc": 0.9879146350659065,
+    "tpr_at_1pct_fpr": 0.8584385145470879,
+    "tpr_at_5pct_fpr": 0.9454692929853726
+  },
+  "dev_seen_pooled": {
+    "macro_f1": 0.936938073126,
+    "accuracy": 0.9409360310647864,
+    "human_acc": 0.9751301330248698,
+    "auroc": 0.9881926992430021,
+    "tpr_at_1pct_fpr": 0.8606194690265486,
+    "tpr_at_5pct_fpr": 0.9465865992414665
+  },
+  "dev_per_generator": {
+    "THUDM/glm-4-9b-chat": {
+      "macro_f1": 0.9312849308981302,
+      "accuracy": 0.9498692240627724,
+      "human_acc": 0.9751301330248698,
+      "auroc": 0.9804879796496004,
+      "tpr_at_1pct_fpr": 0.7964601769911505,
+      "tpr_at_5pct_fpr": 0.9150442477876106
+    },
+    "deepseek-ai/DeepSeek-V4.1-Flash": {
+      "macro_f1": 0.9437511240091427,
+      "accuracy": 0.9553049289891395,
+      "human_acc": 0.9751301330248698,
+      "auroc": 0.9877742360528273,
+      "tpr_at_1pct_fpr": 0.8406015037593985,
+      "tpr_at_5pct_fpr": 0.9383458646616541
+    },
+    "gpt-6-luna": {
+      "macro_f1": 0.962911418231801,
+      "accuracy": 0.9687880016214026,
+      "human_acc": 0.9751301330248698,
+      "auroc": 0.9922660779528559,
+      "tpr_at_1pct_fpr": 0.8983739837398373,
+      "tpr_at_5pct_fpr": 0.964769647696477
+    },
+    "meta-llama/Llama-3.3-70B-Instruct": {
+      "macro_f1": 0.9583060198119695,
+      "accuracy": 0.9673036093418259,
+      "human_acc": 0.9751301330248698,
+      "auroc": 0.9901460150745506,
+      "tpr_at_1pct_fpr": 0.8865814696485623,
+      "tpr_at_5pct_fpr": 0.9600638977635783
+    },
+    "microsoft/phi-4": {
+      "macro_f1": 0.9504580755124242,
+      "accuracy": 0.9630274032187908,
+      "human_acc": 0.9751301330248698,
+      "auroc": 0.9888988665996977,
+      "tpr_at_1pct_fpr": 0.8701754385964913,
+      "tpr_at_5pct_fpr": 0.9491228070175438
+    }
+  },
+  "test_unseen_mean": {
+    "macro_f1": 0.9553142019699421,
+    "accuracy": 0.9577217777430721,
+    "human_acc": 0.9790167865707434,
+    "auroc": 0.9928809161059089,
+    "tpr_at_1pct_fpr": 0.8792142994224718,
+    "tpr_at_5pct_fpr": 0.9719512012199889,
+    "unseen_test_f1": 0.9553142019699421,
+    "unseen_acc": 0.9577217777430721
+  },
+  "seen_to_unseen_drop": -0.005971888277248594,
+  "per_generator_ood": {
+    "MiniMaxAI/MiniMax-M3": {
+      "macro_f1": 0.9469707368815125,
+      "accuracy": 0.9491704906459584,
+      "human_acc": 0.9790167865707434,
+      "auroc": 0.9903587859326273,
+      "tpr_at_1pct_fpr": 0.8618025751072962,
+      "tpr_at_5pct_fpr": 0.9622317596566523
+    },
+    "Qwen/Qwen3.8-27B": {
+      "macro_f1": 0.9714203234690719,
+      "accuracy": 0.972183588317107,
+      "human_acc": 0.9790167865707434,
+      "auroc": 0.9967013971604174,
+      "tpr_at_1pct_fpr": 0.9254966887417219,
+      "tpr_at_5pct_fpr": 0.9892384105960265
+    },
+    "anthropic/claude-haiku-5.5": {
+      "macro_f1": 0.9706875418942134,
+      "accuracy": 0.9715789473684211,
+      "human_acc": 0.9790167865707434,
+      "auroc": 0.9968799072417194,
+      "tpr_at_1pct_fpr": 0.9289340101522843,
+      "tpr_at_5pct_fpr": 0.9864636209813875
+    },
+    "gemini-3.5-flash-lite": {
+      "macro_f1": 0.9619019038182435,
+      "accuracy": 0.963276836158192,
+      "human_acc": 0.9790167865707434,
+      "auroc": 0.9943568341203326,
+      "tpr_at_1pct_fpr": 0.8960481099656358,
+      "tpr_at_5pct_fpr": 0.979381443298969
+    },
+    "google/gemma-4-31B-it": {
+      "macro_f1": 0.963814693169768,
+      "accuracy": 0.9650793650793651,
+      "human_acc": 0.9790167865707434,
+      "auroc": 0.9949675221262578,
+      "tpr_at_1pct_fpr": 0.8886032562125107,
+      "tpr_at_5pct_fpr": 0.9854327335047129
+    },
+    "mistralai/mistral-small-2603": {
+      "macro_f1": 0.9605930977978635,
+      "accuracy": 0.9640787949015064,
+      "human_acc": 0.9790167865707434,
+      "auroc": 0.9952445209955814,
+      "tpr_at_1pct_fpr": 0.9011943539630836,
+      "tpr_at_5pct_fpr": 0.9826275787187839
+    },
+    "moonshotai/Kimi-K2.6": {
+      "macro_f1": 0.9607383855499678,
+      "accuracy": 0.962536023054755,
+      "human_acc": 0.9790167865707434,
+      "auroc": 0.9945093564137859,
+      "tpr_at_1pct_fpr": 0.8853790613718412,
+      "tpr_at_5pct_fpr": 0.9792418772563177
+    },
+    "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B": {
+      "macro_f1": 0.9414719563456776,
+      "accuracy": 0.9454075986720767,
+      "human_acc": 0.9790167865707434,
+      "auroc": 0.9909324697480749,
+      "tpr_at_1pct_fpr": 0.822627037392138,
+      "tpr_at_5pct_fpr": 0.9587727708533078
+    },
+    "poolside/laguna-xs-2.1": {
+      "macro_f1": 0.9202291788031616,
+      "accuracy": 0.9261843554902681,
+      "human_acc": 0.9790167865707434,
+      "auroc": 0.981977451214384,
+      "tpr_at_1pct_fpr": 0.8028436018957346,
+      "tpr_at_5pct_fpr": 0.9241706161137441
+    }
+  },
+  "ai_breakdown": {
+    "ai_generated_recall": 0.9854785478547855,
+    "ai_paraphrased_recall": 0.835314950670377,
+    "per_tier_ai_recall": {
+      "g_independent": {
+        "count": 6060,
+        "ai_recall": 0.9854785478547855
+      },
+      "p_heavy": {
+        "count": 1807,
+        "ai_recall": 0.9468732706142778
+      },
+      "p_medium": {
+        "count": 2146,
+        "ai_recall": 0.7413793103448276
+      }
+    }
+  },
+  "low_fpr_safety": {
+    "tpr_at_1pct_fpr": 0.8792142994224718,
+    "tpr_at_5pct_fpr": 0.9719512012199889
+  },
+  "stress_test_p_light": {
+    "count": 1781,
+    "ai_recall": 0.14542391914654687
+  },
+  "non_cs_ood": {
+    "count": 624,
+    "human_acc": 0.9919871794871795
+  },
+  "r_gips_retained": null
+}

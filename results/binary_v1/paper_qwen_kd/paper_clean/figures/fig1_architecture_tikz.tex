@@ -1,0 +1,67 @@
+\begin{tikzpicture}[
+  >=Latex,
+  font=\footnotesize,
+  box/.style={
+    draw=#1, line width=0.75pt, rounded corners=2.5pt,
+    fill=white, align=center, inner sep=5pt, minimum height=1.18cm
+  },
+  stage/.style={
+    draw=bordergray, dashed, line width=0.65pt, rounded corners=3.5pt,
+    fill=stagebg, inner sep=8pt
+  },
+  arr/.style={->, line width=0.75pt, color=navy!85!black}
+]
+\definecolor{navy}{HTML}{1F4E79}
+\definecolor{tealc}{HTML}{2E7D6F}
+\definecolor{ochrec}{HTML}{B45309}
+\definecolor{bestbg}{HTML}{E6F4EA}
+\definecolor{oursbg}{HTML}{F3F6FA}
+\definecolor{stagebg}{HTML}{FAFBFD}
+\definecolor{bordergray}{HTML}{9CA3AF}
+
+% --- Stage 1: Offline Training ---
+\node[box=bordergray, text width=2.35cm] (inp) at (0, 3.65)
+  {\textbf{Matched Pair}\\[1pt]$(x_H, x_{AI})$\\{\scriptsize Same CS thesis}};
+
+\node[box=ochrec, fill=ochrec!5, text width=3.0cm] (teacher) at (3.75, 4.55)
+  {\textbf{Qwen2.5-3B Teacher}\\[1pt]{\scriptsize Frozen 3.09B + \textbf{DoRA}}\\{\scriptsize Last 8 layers (1.68M)}};
+
+\node[box=ochrec, text width=2.1cm] (tlog) at (7.35, 4.55)
+  {\textbf{Cached Logits}\\[1pt]$(s_T^H, s_T^{AI})$\\{\scriptsize Train split only}};
+
+\node[box=navy, fill=oursbg, text width=3.0cm] (student) at (3.75, 2.75)
+  {\textbf{PhoBERT-v2 Student}\\[1pt]{\scriptsize 134M Full Fine-Tuning}\\{\scriptsize Vietnamese backbone}};
+
+\node[box=tealc, fill=bestbg!60, text width=3.65cm] (loss) at (11.25, 3.65)
+  {\textbf{CA-PEFT-KD Loss}\\[2pt]$\mathcal{L}_{\text{BCE}} + \beta T^2 \mathcal{L}_{\text{KD}}$\\$+\,\gamma\,\mathcal{L}_{\text{pair}}(\Delta s_S, \Delta s_T)$};
+
+\begin{pgfonlayer}{background}
+  \node[stage, fit=(inp)(teacher)(tlog)(student)(loss), label={[anchor=south west,font=\scriptsize\bfseries,text=navy]north west:STAGE 1: OFFLINE COUNTERFACTUAL-AWARE DISTILLATION (5 SEEN LLMS)}] (s1) {};
+\end{pgfonlayer}
+
+\draw[arr] (inp.east) -- ++(0.35,0) |- (teacher.west);
+\draw[arr] (inp.east) -- ++(0.35,0) |- (student.west);
+\draw[arr, color=ochrec!90!black] (teacher.east) -- (tlog.west);
+\draw[arr, color=ochrec!90!black] (tlog.east) -- ++(0.45,0) |- ([yshift=6pt]loss.west);
+\draw[arr, color=navy] (student.east) -- ++(4.05,0) |- ([yshift=-6pt]loss.west);
+
+% --- Stage 2: Deployment ---
+\node[box=bordergray, text width=2.35cm] (dinp) at (0, -0.80)
+  {\textbf{Single Passage}\\[1pt]$x$\\{\scriptsize Unseen LLM / Human}};
+
+\node[box=navy, fill=oursbg, text width=4.35cm] (dstud) at (4.85, -0.80)
+  {\textbf{Distilled PhoBERT-v2 (Ours)}\\[1pt]{\scriptsize 134M params $\cdot$ 0.44 ms / passage}\\{\scriptsize \textbf{23.0$\times$ smaller, 18.5$\times$ faster} than Teacher}};
+
+\node[box=tealc, fill=bestbg, text width=2.95cm] (dout) at (10.35, -0.80)
+  {\textbf{Binary Output}\\[1pt]Human (0) \,/\, AI (1)\\{\scriptsize Dev-calibrated threshold $\tau$}};
+
+\begin{pgfonlayer}{background}
+  \node[stage, fit=(dinp)(dstud)(dout), label={[anchor=south west,font=\scriptsize\bfseries,text=tealc,yshift=1pt]north west:STAGE 2: STANDALONE DEPLOYMENT (NO TEACHER, ZERO PAIR NEEDED)}] (s2) {};
+\end{pgfonlayer}
+
+\draw[arr] (dinp.east) -- (dstud.west);
+\draw[arr, color=tealc] (dstud.east) -- (dout.west);
+\draw[->, dashed, line width=0.8pt, color=navy!80!black] (student.south) -- (student.south |- dstud.north)
+  node[pos=0.22, right=4pt, fill=white, inner sep=1pt, font=\scriptsize\itshape, text=navy] {deploy Student only};
+
+\end{tikzpicture}

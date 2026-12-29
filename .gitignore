@@ -78,6 +78,10 @@ reports/
 !figures/
 !figures/architecture/
 !figures/results/
+!results/binary_v1/paper_qwen_kd/paper_clean/
+!results/binary_v1/paper_qwen_kd/paper_clean/**
+!results/binary_v1/paper_qwen_kd/paper_clean/**/*.pdf
+!results/binary_v1/paper_qwen_kd/paper_clean/*/*.pdf
 !figures/**/*.pdf
 !figures/*/*.pdf
 

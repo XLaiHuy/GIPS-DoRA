@@ -1,0 +1,61 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Three-seed stability (mean $\pm$ std across seeds 42, 43, 44) on the 9-LLM unseen Test set.}
+\label{tab:three_seed_stability}
+\begin{tabular}{lrrrrr}
+\toprule
+Model & Unseen F1 & AUROC & Human Acc & TPR@1\% FPR & AI Para. (P) \\
+\midrule
+R02 TextCNN & 0.8936 $\pm$ 0.0027 & 0.9631 $\pm$ 0.0012 & 0.9636 $\pm$ 0.0067 & 0.6598 $\pm$ 0.0100 & 0.6350 $\pm$ 0.0252 \\
+R03 BiLSTM & 0.8666 $\pm$ 0.0073 & 0.9435 $\pm$ 0.0007 & 0.9369 $\pm$ 0.0175 & 0.4921 $\pm$ 0.0299 & 0.6049 $\pm$ 0.0607 \\
+R04 PhoBERT-v2 & 0.9515 $\pm$ 0.0067 & 0.9917 $\pm$ 0.0008 & 0.9822 $\pm$ 0.0015 & 0.8585 $\pm$ 0.0197 & 0.8141 $\pm$ 0.0353 \\
+R05 Hybrid PhoBERT & 0.9543 $\pm$ 0.0044 & 0.9909 $\pm$ 0.0008 & 0.9798 $\pm$ 0.0027 & 0.8592 $\pm$ 0.0022 & 0.8339 $\pm$ 0.0166 \\
+T0 Qwen-3B Frozen & 0.8798 $\pm$ 0.0020 & 0.9515 $\pm$ 0.0009 & 0.9400 $\pm$ 0.0052 & 0.5816 $\pm$ 0.0136 & 0.6767 $\pm$ 0.0081 \\
+T1 Qwen-3B LoRA & 0.9401 $\pm$ 0.0027 & 0.9864 $\pm$ 0.0002 & 0.9694 $\pm$ 0.0021 & 0.8151 $\pm$ 0.0043 & 0.7949 $\pm$ 0.0135 \\
+T2 Qwen-3B DoRA & 0.9376 $\pm$ 0.0020 & 0.9861 $\pm$ 0.0001 & 0.9724 $\pm$ 0.0006 & 0.8067 $\pm$ 0.0083 & 0.7784 $\pm$ 0.0085 \\
+S0 KD (Frozen T0) & 0.9522 $\pm$ 0.0048 & 0.9892 $\pm$ 0.0011 & 0.9784 $\pm$ 0.0043 & 0.8608 $\pm$ 0.0169 & 0.8249 $\pm$ 0.0137 \\
+S1 Vanilla KD & 0.9540 $\pm$ 0.0036 & 0.9927 $\pm$ 0.0003 & 0.9828 $\pm$ 0.0034 & 0.8695 $\pm$ 0.0149 & 0.8168 $\pm$ 0.0241 \\
+S2 Pair-Only & 0.9564 $\pm$ 0.0029 & 0.9916 $\pm$ 0.0003 & 0.9832 $\pm$ 0.0006 & 0.8866 $\pm$ 0.0067 & 0.8382 $\pm$ 0.0160 \\
+S3 CA-PEFT-KD & 0.9542 $\pm$ 0.0029 & 0.9929 $\pm$ 0.0000 & 0.9824 $\pm$ 0.0025 & 0.8740 $\pm$ 0.0037 & 0.8217 $\pm$ 0.0197 \\
+S4 12L-DoRA+KD & 0.9516 $\pm$ 0.0018 & 0.9921 $\pm$ 0.0003 & 0.9810 $\pm$ 0.0039 & 0.8599 $\pm$ 0.0109 & 0.8154 $\pm$ 0.0172 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Two-sided paired document-cluster bootstrap (10,000 resamples over 37 unseen Test theses) comparing S3 (CA-PEFT-KD) against baselines, Teacher T2, and ablations.}
+\label{tab:bootstrap_tests}
+\begin{tabular}{llrrcc}
+\toprule
+Suite & Comparison & $\Delta$ F1 & Rel. Err. Red. & 95\% CI & p-value \\
+\midrule
+Standard & S3 vs R01 & +0.0626 & +59.5\% & [+0.0516, +0.0728] & 0.0002 \\
+Standard & S3 vs R04 & +0.0135 & +24.1\% & [+0.0063, +0.0205] & 0.0004 \\
+Standard & S3 vs R05 & +0.0070 & +14.1\% & [+0.0022, +0.0126] & 0.0026 \\
+Standard & S3 vs T2 & +0.0220 & +34.1\% & [+0.0157, +0.0274] & 0.0002 \\
+Standard & S3 vs S0 & +0.0051 & +10.8\% & [+0.0010, +0.0096] & 0.0156 \\
+Standard & S3 vs S1 & +0.0007 & +1.6\% & [-0.0037, +0.0050] & 0.7399 \\
+Standard & S3 vs S2 & +0.0022 & +4.8\% & [-0.0036, +0.0069] & 0.4132 \\
+Standard & S3 vs S4 & +0.0078 & +15.5\% & [+0.0056, +0.0101] & 0.0002 \\
+Hard-Para & S3 vs R01 & +0.1003 & +56.5\% & [+0.0832, +0.1162] & 0.0002 \\
+Hard-Para & S3 vs R04 & +0.0216 & +21.8\% & [+0.0102, +0.0323] & 0.0004 \\
+Hard-Para & S3 vs R05 & +0.0103 & +11.8\% & [+0.0015, +0.0204] & 0.0166 \\
+Hard-Para & S3 vs T2 & +0.0350 & +31.2\% & [+0.0242, +0.0440] & 0.0002 \\
+Hard-Para & S3 vs S0 & +0.0077 & +9.1\% & [+0.0003, +0.0155] & 0.0446 \\
+Hard-Para & S3 vs S1 & +0.0022 & +2.8\% & [-0.0057, +0.0100] & 0.5737 \\
+Hard-Para & S3 vs S2 & +0.0005 & +0.7\% & [-0.0089, +0.0088] & 0.8457 \\
+Hard-Para & S3 vs S4 & +0.0122 & +13.6\% & [+0.0084, +0.0164] & 0.0002 \\
+Short-2Sent & S3 vs R01 & +0.0923 & +55.8\% & [+0.0786, +0.1071] & 0.0002 \\
+Short-2Sent & S3 vs R04 & +0.0177 & +19.5\% & [+0.0086, +0.0280] & 0.0002 \\
+Short-2Sent & S3 vs R05 & +0.0031 & +4.0\% & [-0.0027, +0.0088] & 0.2920 \\
+Short-2Sent & S3 vs T2 & +0.0359 & +32.9\% & [+0.0279, +0.0428] & 0.0002 \\
+Short-2Sent & S3 vs S0 & +0.0084 & +10.3\% & [+0.0038, +0.0130] & 0.0010 \\
+Short-2Sent & S3 vs S1 & +0.0007 & +0.9\% & [-0.0035, +0.0049] & 0.7169 \\
+Short-2Sent & S3 vs S2 & +0.0024 & +3.2\% & [-0.0020, +0.0063] & 0.2796 \\
+Short-2Sent & S3 vs S4 & +0.0170 & +18.9\% & [+0.0137, +0.0204] & 0.0002 \\
+\bottomrule
+\end{tabular}
+\end{table}

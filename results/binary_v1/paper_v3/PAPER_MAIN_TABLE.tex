@@ -1,0 +1,12 @@
+\begin{tabular}{lrrrrr}
+\hline
+Model & Unseen F1 & AUROC & Human Acc & TPR@1\% FPR & AI viết lại (P) \\
+\hline
+R01 TF-IDF + SVM & 0.8948 & 0.9589 & 0.9538 & 0.6224 & 0.6544 \\
+R02 TextCNN & 0.8858 & 0.9632 & 0.9688 & 0.6832 & 0.5963 \\
+R03 BiLSTM & 0.8727 & 0.9439 & 0.9329 & 0.5135 & 0.6334 \\
+R04 PhoBERT-v2 & 0.9583 & 0.9914 & 0.9820 & **0.8884** & 0.8434 \\
+R05 Hybrid PhoBERT & 0.9462 & 0.9906 & **0.9844** & 0.8434 & 0.7827 \\
+R16 GIPS-PairPhoBERT (Ours) & **0.9588** & **0.9932** & 0.9832 & 0.8826 & **0.8472** \\
+\hline
+\end{tabular}
