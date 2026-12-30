@@ -44,20 +44,20 @@ PALETTE = {
 PRETTY_SHORT = {
     "Z0": "Fast-DetectGPT (Zero-Shot)",
     "Z1": "Log-Likelihood (Zero-Shot)",
-    "R01": "TF-IDF+SVM",
+    "R01": "TF-IDF + LinearSVM",
     "R02": "TextCNN",
     "R03": "BiLSTM",
     "R04": "PhoBERT-v2",
-    "R05": "Hybrid PhoBERT",
-    "T0": "Qwen-3B Frozen+Linear",
-    "T1": "Qwen-3B + LoRA",
-    "T2": "Qwen-3B + DoRA",
-    "S0": "KD from Frozen T0",
-    "S1": "Vanilla PEFT-KD",
-    "S2": "Pair-Only (No Teacher)",
+    "R05": "Hybrid TF-IDF + PhoBERT",
+    "T0": "Qwen2.5-3B (Frozen + Linear)",
+    "T1": "Qwen2.5-3B + LoRA",
+    "T2": "Qwen2.5-3B + DoRA",
+    "S0": "Student + KD (Frozen Teacher)",
+    "S1": "Student + Vanilla KD (DoRA Teacher)",
+    "S2": "Student + Pair-Only (No Teacher)",
     "S3": "CA-PEFT-KD (Ours)",
-    "S4": "Student 12L-DoRA + KD",
-    "S5": "Hybrid CA-PEFT-KD (T1 LoRA)",
+    "S4": "Student (12L-DoRA) + CA-KD",
+    "S5": "Hybrid Student + CA-KD (LoRA Teacher)",
 }
 
 
@@ -195,7 +195,7 @@ def build_tab1_main_phases(models: dict, boot: dict) -> str:
     rows = []
     for i, c in enumerate(codes):
         prefix = r"\rowcolor{oursbg}" if c == "S3" else ""
-        name = rf"\textbf{{{c} {PRETTY_SHORT[c]}}}" if c == "S3" else f"{c} {PRETTY_SHORT[c]}"
+        name = rf"\textbf{{{PRETTY_SHORT[c]}}}" if c == "S3" else PRETTY_SHORT[c]
         rows.append(
             f"{prefix}{name} & {f1_col[i]} & {styled_seeds[i]} & {auroc_col[i]} & {hacc_col[i]} & {tpr1_col[i]} & {p_col[i]} \\\\"
         )
@@ -218,16 +218,24 @@ def build_tab1_main_phases(models: dict, boot: dict) -> str:
             r"\toprule",
             r"\textbf{Model (Phase)} & \textbf{Unseen F1} & \textbf{3-Seed Mean $\pm$ Std} & \textbf{AUROC} & \textbf{Human Acc} & \textbf{TPR@1\% FPR} & \textbf{AI Para.\ (P)} \\",
             r"\midrule",
+            r"\multicolumn{7}{l}{\textit{Phase 0: Zero-Shot LLM Detectors (Qwen2.5-3B, no training)}} \\",
+            r"\midrule",
             *rows[:2],
+            r"\midrule",
+            r"\multicolumn{7}{l}{\textit{Phase 1: Classic ML \& From-Scratch Neural Baselines}} \\",
             r"\midrule",
             *rows[2:5],
             r"\midrule",
+            r"\multicolumn{7}{l}{\textit{Phase 2: Vietnamese Pre-trained LM \& Lexical-Neural Hybrid}} \\",
+            r"\midrule",
             *rows[5:7],
+            r"\midrule",
+            r"\multicolumn{7}{l}{\textit{Phase 3: Counterfactual-Aware PEFT Distillation (Proposed)}} \\",
             r"\midrule",
             rows[7],
             r"\bottomrule",
             r"\end{tabular}}",
-            rf"\\[4pt]\raggedright\footnotesize \textit{{Note:}} 10,000-resample paired document-cluster bootstrap (37 Test theses): S3 vs.\ R04 ({d_r04:+.2f}\%, $p={p_r04:.4f}$); S3 vs.\ R05 ({d_r05:+.2f}\%, $p={p_r05:.4f}$); S3 vs.\ S5 (+0.60\%, $p=0.0036$). Z0, Z1, and R01 are deterministic.",
+            rf"\\[4pt]\raggedright\footnotesize \textit{{Note:}} 10,000-resample paired document-cluster bootstrap (37 Test theses): CA-PEFT-KD vs.\ PhoBERT-v2 ({d_r04:+.2f}\%, $p={p_r04:.4f}$); vs.\ Hybrid TF-IDF + PhoBERT ({d_r05:+.2f}\%, $p={p_r05:.4f}$); vs.\ Hybrid Student + CA-KD (+0.60\%, $p=0.0036$). Fast-DetectGPT, Log-Likelihood, and TF-IDF + LinearSVM are deterministic.",
             r"\end{table}",
         ]
     )
@@ -244,7 +252,7 @@ def build_tab2_ablation(models: dict, latency: dict) -> str:
         for i, c in enumerate(codes):
             params = read_json(model_dir(c) / "eval_summary.json").get("trainable_parameters", 0)
             prefix = r"\rowcolor{oursbg}" if c == is_ours_code else ""
-            name = rf"\textbf{{{c} {PRETTY_SHORT[c]}}}" if c == is_ours_code else f"{c} {PRETTY_SHORT[c]}"
+            name = rf"\textbf{{{PRETTY_SHORT[c]}}}" if c == is_ours_code else PRETTY_SHORT[c]
             out.append(
                 f"{prefix}{name} & {fmt_params(params)} & {f1_c[i]} & {noq_c[i]} & {aur_c[i]} & {tpr_c[i]} & {p_c[i]} \\\\"
             )
@@ -264,18 +272,18 @@ def build_tab2_ablation(models: dict, latency: dict) -> str:
             r"\small",
             r"\renewcommand{\arraystretch}{1.16}",
             r"\setlength{\tabcolsep}{4.8pt}",
-            r"\caption{\textbf{PEFT Teacher \& Distillation Ablation (Standard Unseen Test, 9 LLMs).} Highlighting (\colorbox{bestbg}{\textbf{best}}, \underline{2nd-best}) is computed independently within Part A and Part B. \textit{S5} tests adding TF-IDF+SVD to the distilled student using T1 (LoRA) teacher logits.}",
+            r"\caption{\textbf{PEFT Teacher \& Distillation Ablation (Standard Unseen Test, 9 LLMs).} Highlighting (\colorbox{bestbg}{\textbf{best}}, \underline{2nd-best}) is computed independently within Part A and Part B. \textit{Hybrid Student + CA-KD} tests adding TF-IDF+SVD to the distilled student using Qwen2.5-3B + LoRA teacher logits.}",
             r"\label{tab:ablation_peft_kd}",
             r"\resizebox{\linewidth}{!}{%",
             r"\begin{tabular}{lcccccc}",
             r"\toprule",
             r"\textbf{Variant} & \textbf{Trainable} & \textbf{Unseen F1} & \textbf{No-Qwen3.8} & \textbf{AUROC} & \textbf{TPR@1\%} & \textbf{AI Para.\ (P)} \\",
             r"\midrule",
-            rf"\multicolumn{{7}}{{l}}{{\textit{{Part A: Teacher PEFT Ablation (Qwen2.5-3B, 3.09B params, {lq:.2f} ms/passage)}}}} \\",
+            rf"\multicolumn{{7}}{{l}}{{\textit{{Part A --- Phase 3A: Teacher PEFT Ablation (Qwen2.5-3B, 3.09B params, {lq:.2f} ms/passage)}}}} \\",
             r"\midrule",
             *part_a,
             r"\midrule",
-            rf"\multicolumn{{7}}{{l}}{{\textit{{Part B: Student Distillation Ablation (PhoBERT-v2, 134M params, {lp:.2f} ms/passage --- {comp:.1f}$\times$ smaller, {spd:.1f}$\times$ faster)}}}} \\",
+            rf"\multicolumn{{7}}{{l}}{{\textit{{Part B --- Phase 3B: Student Distillation Ablation (PhoBERT-v2, 134M params, {lp:.2f} ms/passage --- {comp:.1f}$\times$ smaller, {spd:.1f}$\times$ faster)}}}} \\",
             r"\midrule",
             *part_b,
             r"\bottomrule",
@@ -306,7 +314,7 @@ def build_tab3_robustness(models: dict, test_rows: list[dict]) -> str:
     rows = []
     for i, c in enumerate(codes):
         prefix = r"\rowcolor{oursbg}" if c == "S3" else ""
-        name = rf"\textbf{{{c} {PRETTY_SHORT[c]}}}" if c == "S3" else f"{c} {PRETTY_SHORT[c]}"
+        name = rf"\textbf{{{PRETTY_SHORT[c]}}}" if c == "S3" else PRETTY_SHORT[c]
         rows.append(
             f"{prefix}{name} & {std_c[i]} & {para_c[i]} & {sh_c[i]} & {adv_c[i]} & {nt_c[i]} & {lm_c[i]} & {pl_vals[i]:.4f} \\\\"
         )
@@ -452,7 +460,9 @@ def compile_standalone_tex(name: str, body_tex: str, out_dir: Path, *, paper_w: 
 \usepackage[paperwidth={paper_w},paperheight={paper_h},margin=0.45cm]{{geometry}}
 \usepackage[T1]{{fontenc}}
 \usepackage[utf8]{{inputenc}}
-\usepackage{{amsmath,amssymb}}
+\usepackage{{amsmath}}
+\usepackage{{newtxtext,newtxmath}}
+\usepackage{{microtype}}
 \usepackage{{booktabs}}
 \usepackage{{graphicx}}
 \usepackage[table]{{xcolor}}
@@ -501,7 +511,7 @@ def apply_minimal_style() -> None:
     plt.rcParams.update(
         {
             "font.family": "serif",
-            "font.serif": ["DejaVu Serif", "Times New Roman", "STIXGeneral"],
+            "font.serif": ["Times New Roman", "STIXGeneral", "DejaVu Serif"],
             "mathtext.fontset": "stix",
             "font.size": 8.8,
             "axes.titlesize": 9.4,
@@ -556,7 +566,7 @@ def plot_fig2_confusion_2class(test_rows: list[dict], summary: dict) -> None:
         ax.set_xlabel("Predicted Label")
         if idx == 0:
             ax.set_ylabel("True Label")
-        title = f"{code}: {PRETTY_SHORT[code]}"
+        title = PRETTY_SHORT[code]
         ax.set_title(title, fontweight="bold" if code == "S3" else "normal", color=PALETTE["navy"] if code == "S3" else "#111827", pad=6)
     for ext in ("pdf", "png"):
         fig.savefig(FIG_DIR / f"fig2_confusion_2class.{ext}", dpi=300, bbox_inches="tight", pad_inches=0.05)
@@ -571,9 +581,9 @@ def plot_fig3_low_fpr_roc_clean(test_rows: list[dict], summary: dict) -> None:
 
     fig, ax = plt.subplots(figsize=(4.8, 3.15), layout="constrained")
     specs = [
-        ("R01", "TF-IDF+SVM", PALETTE["gray"], ":", 1.3),
+        ("R01", "TF-IDF + LinearSVM", PALETTE["gray"], ":", 1.3),
         ("R04", "PhoBERT-v2", PALETTE["slate"], "--", 1.35),
-        ("R05", "Hybrid PhoBERT", PALETTE["teal"], "-.", 1.45),
+        ("R05", "Hybrid TF-IDF + PhoBERT", PALETTE["teal"], "-.", 1.45),
         ("S3", "CA-PEFT-KD (Ours)", PALETTE["navy"], "-", 2.0),
     ]
     for code, name, col, ls, lw in specs:
@@ -615,7 +625,9 @@ def compile_3page_summary_pdf() -> None:
 \usepackage[margin=1.55cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage[table]{xcolor}
@@ -659,7 +671,7 @@ def compile_3page_summary_pdf() -> None:
 \begin{figure}[h!]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/fig2_confusion_2class.pdf}
-\caption{\textbf{Row-Normalized 2-Label Confusion Matrices on Standard Test ($n=11{,}681$).} S3 preserves $98.0\%$ Human accuracy ($1{,}634/1{,}668$) while cutting missed AI detections from $10.7\%$ (R04) and $8.3\%$ (R05) down to \textbf{7.0\%} ($701/10{,}013$).}
+\caption{\textbf{Row-Normalized 2-Label Confusion Matrices on Standard Test ($n=11{,}681$).} CA-PEFT-KD preserves $98.0\%$ Human accuracy ($1{,}634/1{,}668$) while cutting missed AI detections from $10.7\%$ (PhoBERT-v2) and $8.3\%$ (Hybrid TF-IDF + PhoBERT) down to \textbf{7.0\%} ($701/10{,}013$).}
 \label{fig:cm}
 \end{figure}
 
@@ -672,7 +684,7 @@ def compile_3page_summary_pdf() -> None:
 \begin{figure}[h!]
 \centering
 \includegraphics[width=0.72\linewidth]{figures/fig3_low_fpr_roc_clean.pdf}
-\caption{\textbf{Macro-Averaged Low-FPR ROC Curve ($0$--$10\%$ FPR, 9 Unseen LLMs).} Under strict academic safety ($\text{FPR} \le 1\%$), CA-PEFT-KD catches \textbf{87.1\%} of AI passages, outperforming Hybrid PhoBERT (85.7\%), PhoBERT-v2 (83.7\%), and TF-IDF+SVM (62.2\%). Zero-shot \texttt{Fast-DetectGPT} scores $1.2\%$ TPR@1\% FPR (off-chart below $50\%$).}
+\caption{\textbf{Macro-Averaged Low-FPR ROC Curve ($0$--$10\%$ FPR, 9 Unseen LLMs).} Under strict academic safety ($\text{FPR} \le 1\%$), CA-PEFT-KD catches \textbf{87.1\%} of AI passages, outperforming Hybrid TF-IDF + PhoBERT (85.7\%), PhoBERT-v2 (83.7\%), and TF-IDF + LinearSVM (62.2\%). Zero-shot \texttt{Fast-DetectGPT} scores $1.2\%$ TPR@1\% FPR (off-chart below $50\%$).}
 \label{fig:roc}
 \end{figure}
 
@@ -726,7 +738,7 @@ def main() -> None:
         ("tab3_robustness_4suites", t3),
     ):
         (TAB_DIR / f"{stem}.tex").write_text(body + "\n", encoding="utf-8")
-        compile_standalone_tex(stem, body, TAB_DIR, paper_w="20.5cm", paper_h="11.5cm")
+        compile_standalone_tex(stem, body, TAB_DIR, paper_w="20.5cm", paper_h="15.0cm")
 
     # Fig 1: Vector TikZ architecture
     tikz_body = build_tikz_architecture(latency)

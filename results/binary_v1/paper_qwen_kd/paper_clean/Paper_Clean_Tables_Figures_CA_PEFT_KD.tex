@@ -2,7 +2,9 @@
 \usepackage[margin=1.55cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage[table]{xcolor}
@@ -46,7 +48,7 @@
 \begin{figure}[h!]
 \centering
 \includegraphics[width=0.98\linewidth]{figures/fig2_confusion_2class.pdf}
-\caption{\textbf{Row-Normalized 2-Label Confusion Matrices on Standard Test ($n=11{,}681$).} S3 preserves $98.0\%$ Human accuracy ($1{,}634/1{,}668$) while cutting missed AI detections from $10.7\%$ (R04) and $8.3\%$ (R05) down to \textbf{7.0\%} ($701/10{,}013$).}
+\caption{\textbf{Row-Normalized 2-Label Confusion Matrices on Standard Test ($n=11{,}681$).} CA-PEFT-KD preserves $98.0\%$ Human accuracy ($1{,}634/1{,}668$) while cutting missed AI detections from $10.7\%$ (PhoBERT-v2) and $8.3\%$ (Hybrid TF-IDF + PhoBERT) down to \textbf{7.0\%} ($701/10{,}013$).}
 \label{fig:cm}
 \end{figure}
 
@@ -59,7 +61,7 @@
 \begin{figure}[h!]
 \centering
 \includegraphics[width=0.72\linewidth]{figures/fig3_low_fpr_roc_clean.pdf}
-\caption{\textbf{Macro-Averaged Low-FPR ROC Curve ($0$--$10\%$ FPR, 9 Unseen LLMs).} Under strict academic safety ($\text{FPR} \le 1\%$), CA-PEFT-KD catches \textbf{87.1\%} of AI passages, outperforming Hybrid PhoBERT (85.7\%), PhoBERT-v2 (83.7\%), and TF-IDF+SVM (62.2\%). Zero-shot \texttt{Fast-DetectGPT} scores $1.2\%$ TPR@1\% FPR (off-chart below $50\%$).}
+\caption{\textbf{Macro-Averaged Low-FPR ROC Curve ($0$--$10\%$ FPR, 9 Unseen LLMs).} Under strict academic safety ($\text{FPR} \le 1\%$), CA-PEFT-KD catches \textbf{87.1\%} of AI passages, outperforming Hybrid TF-IDF + PhoBERT (85.7\%), PhoBERT-v2 (83.7\%), and TF-IDF + LinearSVM (62.2\%). Zero-shot \texttt{Fast-DetectGPT} scores $1.2\%$ TPR@1\% FPR (off-chart below $50\%$).}
 \label{fig:roc}
 \end{figure}
 

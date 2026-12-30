@@ -3,28 +3,28 @@
 \small
 \renewcommand{\arraystretch}{1.16}
 \setlength{\tabcolsep}{4.8pt}
-\caption{\textbf{PEFT Teacher \& Distillation Ablation (Standard Unseen Test, 9 LLMs).} Highlighting (\colorbox{bestbg}{\textbf{best}}, \underline{2nd-best}) is computed independently within Part A and Part B. \textit{S5} tests adding TF-IDF+SVD to the distilled student using T1 (LoRA) teacher logits.}
+\caption{\textbf{PEFT Teacher \& Distillation Ablation (Standard Unseen Test, 9 LLMs).} Highlighting (\colorbox{bestbg}{\textbf{best}}, \underline{2nd-best}) is computed independently within Part A and Part B. \textit{Hybrid Student + CA-KD} tests adding TF-IDF+SVD to the distilled student using Qwen2.5-3B + LoRA teacher logits.}
 \label{tab:ablation_peft_kd}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{lcccccc}
 \toprule
 \textbf{Variant} & \textbf{Trainable} & \textbf{Unseen F1} & \textbf{No-Qwen3.8} & \textbf{AUROC} & \textbf{TPR@1\%} & \textbf{AI Para.\ (P)} \\
 \midrule
-\multicolumn{7}{l}{\textit{Part A: Teacher PEFT Ablation (Qwen2.5-3B, 3.09B params, 8.10 ms/passage)}} \\
+\multicolumn{7}{l}{\textit{Part A --- Phase 3A: Teacher PEFT Ablation (Qwen2.5-3B, 3.09B params, 8.10 ms/passage)}} \\
 \midrule
-T0 Qwen-3B Frozen+Linear & 6.1K & 0.8799 & 0.8773 & 0.9523 & 0.5718 & 0.6678 \\
-T1 Qwen-3B + LoRA & 1.64M & \cellcolor{bestbg}\textbf{0.9372} & \cellcolor{bestbg}\textbf{0.9348} & \cellcolor{bestbg}\textbf{0.9862} & \cellcolor{bestbg}\textbf{0.8118} & \cellcolor{bestbg}\textbf{0.7794} \\
-T2 Qwen-3B + DoRA & 1.68M & \underline{0.9353} & \underline{0.9330} & \underline{0.9861} & \underline{0.7990} & \underline{0.7695} \\
+Qwen2.5-3B (Frozen + Linear) & 6.1K & 0.8799 & 0.8773 & 0.9523 & 0.5718 & 0.6678 \\
+Qwen2.5-3B + LoRA & 1.64M & \cellcolor{bestbg}\textbf{0.9372} & \cellcolor{bestbg}\textbf{0.9348} & \cellcolor{bestbg}\textbf{0.9862} & \cellcolor{bestbg}\textbf{0.8118} & \cellcolor{bestbg}\textbf{0.7794} \\
+Qwen2.5-3B + DoRA & 1.68M & \underline{0.9353} & \underline{0.9330} & \underline{0.9861} & \underline{0.7990} & \underline{0.7695} \\
 \midrule
-\multicolumn{7}{l}{\textit{Part B: Student Distillation Ablation (PhoBERT-v2, 134M params, 0.44 ms/passage --- 23.0$\times$ smaller, 18.5$\times$ faster)}} \\
+\multicolumn{7}{l}{\textit{Part B --- Phase 3B: Student Distillation Ablation (PhoBERT-v2, 134M params, 0.44 ms/passage --- 23.0$\times$ smaller, 18.5$\times$ faster)}} \\
 \midrule
-R04 PhoBERT-v2 & 134.41M & 0.9439 & 0.9412 & 0.9911 & 0.8367 & 0.7738 \\
-S0 KD from Frozen T0 & 134.41M & 0.9522 & 0.9501 & 0.9895 & 0.8630 & 0.8168 \\
-S1 Vanilla PEFT-KD & 134.41M & \underline{0.9567} & \underline{0.9547} & \cellcolor{bestbg}\textbf{0.9929} & 0.8769 & 0.8257 \\
-S2 Pair-Only (No Teacher) & 134.41M & 0.9552 & 0.9532 & 0.9917 & \cellcolor{bestbg}\textbf{0.8943} & \underline{0.8305} \\
-\rowcolor{oursbg}\textbf{S3 CA-PEFT-KD (Ours)} & 134.41M & \cellcolor{bestbg}\textbf{0.9574} & \cellcolor{bestbg}\textbf{0.9555} & \cellcolor{bestbg}\textbf{0.9929} & 0.8715 & \cellcolor{bestbg}\textbf{0.8444} \\
-S4 Student 12L-DoRA + KD & 914.7K & 0.9496 & 0.9475 & \underline{0.9925} & 0.8518 & 0.7986 \\
-S5 Hybrid CA-PEFT-KD (T1 LoRA) & 134.41M & 0.9514 & 0.9494 & \cellcolor{bestbg}\textbf{0.9929} & \underline{0.8781} & 0.8029 \\
+PhoBERT-v2 & 134.41M & 0.9439 & 0.9412 & 0.9911 & 0.8367 & 0.7738 \\
+Student + KD (Frozen Teacher) & 134.41M & 0.9522 & 0.9501 & 0.9895 & 0.8630 & 0.8168 \\
+Student + Vanilla KD (DoRA Teacher) & 134.41M & \underline{0.9567} & \underline{0.9547} & \cellcolor{bestbg}\textbf{0.9929} & 0.8769 & 0.8257 \\
+Student + Pair-Only (No Teacher) & 134.41M & 0.9552 & 0.9532 & 0.9917 & \cellcolor{bestbg}\textbf{0.8943} & \underline{0.8305} \\
+\rowcolor{oursbg}\textbf{CA-PEFT-KD (Ours)} & 134.41M & \cellcolor{bestbg}\textbf{0.9574} & \cellcolor{bestbg}\textbf{0.9555} & \cellcolor{bestbg}\textbf{0.9929} & 0.8715 & \cellcolor{bestbg}\textbf{0.8444} \\
+Student (12L-DoRA) + CA-KD & 914.7K & 0.9496 & 0.9475 & \underline{0.9925} & 0.8518 & 0.7986 \\
+Hybrid Student + CA-KD (LoRA Teacher) & 134.41M & 0.9514 & 0.9494 & \cellcolor{bestbg}\textbf{0.9929} & \underline{0.8781} & 0.8029 \\
 \bottomrule
 \end{tabular}}
 \end{table}
