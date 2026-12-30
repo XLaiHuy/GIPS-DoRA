@@ -137,6 +137,7 @@ def train_distill(
 
     use_pairs = pair_gamma > 0 and bool(pair_index)
     train_tokens = datasets["train"][0]
+    train_features = datasets["train"][1]
     best, best_epoch = -1.0, 0
     history = []
     checkpoint = path / "best.pt"
@@ -168,6 +169,8 @@ def train_distill(
                         pad,
                         device,
                     )
+                    if train_features is not None:
+                        pair_batch["features"] = train_features[h_idx + a_idx].to(device)
                     p_logits = model(**pair_batch)
                     loss = loss + pair_gamma * paired_delta_kd_loss(
                         p_logits[n_p:],

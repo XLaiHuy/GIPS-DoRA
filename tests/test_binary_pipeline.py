@@ -758,3 +758,69 @@ def test_paper_qwen_kd_package_helpers():
     )
     assert r"\toprule" in tex and r"\midrule" in tex and r"\bottomrule" in tex
     assert r"\textbf{0.9574}" in tex
+
+
+def test_fast_detect_gpt_and_hybrid_distill(tmp_path):
+    from types import SimpleNamespace
+
+    from src.binary.distill import train_distill
+    from src.binary.fast_detect_gpt import compute_fast_detect_scores_from_logits
+
+    # 1. Verify Fast-DetectGPT assigns higher curvature & log-prob to expected peaky tokens
+    torch.manual_seed(0)
+    bsz, seq_len, vocab = 2, 5, 10
+    ids = torch.tensor([[1, 2, 3, 4, 0], [1, 2, 3, 4, 5]], dtype=torch.long)
+    mask = torch.tensor([[1, 1, 1, 1, 0], [1, 1, 1, 1, 1]], dtype=torch.long)
+    logits_peaky = torch.full((bsz, seq_len, vocab), -4.0)
+    # Row 0: observed next tokens match peaky argmax -> high curvature & high log-prob
+    for t in range(seq_len - 1):
+        logits_peaky[0, t, ids[0, t + 1]] = 4.0
+        # Row 1: observed next tokens miss the peak -> low curvature & low log-prob
+        logits_peaky[1, t, (ids[1, t + 1] + 1) % vocab] = 4.0
+    curv, lp = compute_fast_detect_scores_from_logits(logits_peaky, ids, mask)
+    assert curv.shape == (2,) and lp.shape == (2,)
+    assert np.all(np.isfinite(curv)) and np.all(np.isfinite(lp))
+    assert curv[0] > curv[1] and lp[0] > lp[1]
+
+    # Verify padding token logits have zero effect on row 0
+    logits_pad_changed = logits_peaky.clone()
+    logits_pad_changed[0, 3, :] = 10.0  # predicts position 4 which has attention_mask == 0
+    curv2, lp2 = compute_fast_detect_scores_from_logits(logits_pad_changed, ids, mask)
+    assert curv2[0] == pytest.approx(curv[0], abs=1e-5)
+    assert lp2[0] == pytest.approx(lp[0], abs=1e-5)
+
+    # 2. Verify HybridTFIDFPhoBERT runs 1-epoch train_distill with 256-dim features + pairs
+    rows = [
+        {"passage_id": "h1", "document_id": "d1", "label": 0, "split": "train"},
+        {"passage_id": "h2", "document_id": "d2", "label": 0, "split": "train"},
+        {"passage_id": "a1", "source_passage_id": "h1", "document_id": "d1", "label": 1, "split": "train", "model_name": "m1", "intervention_type": "g_independent"},
+        {"passage_id": "a2", "source_passage_id": "h2", "document_id": "d2", "label": 1, "split": "train", "model_name": "m2", "intervention_type": "p_medium"},
+    ]
+    dev_rows = [
+        {"passage_id": "dh", "document_id": "dd", "label": 0, "split": "dev"},
+        {"passage_id": "da", "document_id": "dd", "label": 1, "split": "dev", "model_name": "m1", "intervention_type": "p_heavy"},
+    ]
+    toks = [torch.tensor([1, 2, 3]), torch.tensor([4, 5]), torch.tensor([2, 3, 4]), torch.tensor([5, 6])]
+    feats_tr = torch.randn(4, 256)
+    feats_dv = torch.randn(2, 256)
+    datasets = {"train": (toks, feats_tr), "dev": (toks[:2], feats_dv), "test": (toks[:2], feats_dv)}
+    groups = {"train": rows, "dev": dev_rows, "test": dev_rows}
+    pidx = build_train_pair_index(rows)
+    teacher_logits = np.array([-3.0, -2.5, 4.0, 1.5], dtype=np.float32)
+    h_model = HybridTFIDFPhoBERT(TinyEncoder(), feature_dim=256)
+    s_dir = tmp_path / "hybrid_distill_smoke"
+    s_dir.mkdir()
+    scores, hist = train_distill(
+        h_model,
+        datasets,
+        groups,
+        0,
+        s_dir,
+        SimpleNamespace(batch_size=2, epochs=1),
+        lr=1e-3,
+        teacher_train_logits=teacher_logits,
+        pair_index=pidx,
+        pair_batch_size=2,
+    )
+    assert len(scores["dev"]) == 2 and np.all(np.isfinite(scores["dev"]))
+    assert hist["kd_beta"] == 0.5 and hist["pair_gamma"] == 0.5

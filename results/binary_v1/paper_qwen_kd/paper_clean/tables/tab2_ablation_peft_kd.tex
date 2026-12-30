@@ -1,9 +1,9 @@
 \begin{table}[h!]
 \centering
 \small
-\renewcommand{\arraystretch}{1.20}
-\setlength{\tabcolsep}{5.2pt}
-\caption{\textbf{PEFT Teacher \& Distillation Ablation (Standard Unseen Test, 9 LLMs).} Highlighting (\colorbox{bestbg}{\textbf{best}}, \underline{2nd-best}) is computed independently within Part A and Part B. \textit{No-Qwen3.8} excludes Qwen3.8-27B to verify zero family bias.}
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{4.8pt}
+\caption{\textbf{PEFT Teacher \& Distillation Ablation (Standard Unseen Test, 9 LLMs).} Highlighting (\colorbox{bestbg}{\textbf{best}}, \underline{2nd-best}) is computed independently within Part A and Part B. \textit{S5} tests adding TF-IDF+SVD to the distilled student using T1 (LoRA) teacher logits.}
 \label{tab:ablation_peft_kd}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{lcccccc}
@@ -20,10 +20,11 @@ T2 Qwen-3B + DoRA & 1.68M & \underline{0.9353} & \underline{0.9330} & \underline
 \midrule
 R04 PhoBERT-v2 & 134.41M & 0.9439 & 0.9412 & 0.9911 & 0.8367 & 0.7738 \\
 S0 KD from Frozen T0 & 134.41M & 0.9522 & 0.9501 & 0.9895 & 0.8630 & 0.8168 \\
-S1 Vanilla PEFT-KD & 134.41M & \underline{0.9567} & \underline{0.9547} & \cellcolor{bestbg}\textbf{0.9929} & \underline{0.8769} & 0.8257 \\
+S1 Vanilla PEFT-KD & 134.41M & \underline{0.9567} & \underline{0.9547} & \cellcolor{bestbg}\textbf{0.9929} & 0.8769 & 0.8257 \\
 S2 Pair-Only (No Teacher) & 134.41M & 0.9552 & 0.9532 & 0.9917 & \cellcolor{bestbg}\textbf{0.8943} & \underline{0.8305} \\
 \rowcolor{oursbg}\textbf{S3 CA-PEFT-KD (Ours)} & 134.41M & \cellcolor{bestbg}\textbf{0.9574} & \cellcolor{bestbg}\textbf{0.9555} & \cellcolor{bestbg}\textbf{0.9929} & 0.8715 & \cellcolor{bestbg}\textbf{0.8444} \\
 S4 Student 12L-DoRA + KD & 914.7K & 0.9496 & 0.9475 & \underline{0.9925} & 0.8518 & 0.7986 \\
+S5 Hybrid CA-PEFT-KD (T1 LoRA) & 134.41M & 0.9514 & 0.9494 & \cellcolor{bestbg}\textbf{0.9929} & \underline{0.8781} & 0.8029 \\
 \bottomrule
 \end{tabular}}
 \end{table}

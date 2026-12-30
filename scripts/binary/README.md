@@ -11,6 +11,8 @@ This branch (`feat/binary-ca-peft-kd`) hosts the **2-label (`Human` vs. `AI`) pa
 
 | Model (Phase) | Unseen F1 | 3-Seed Mean ± Std | AUROC | Human Acc | TPR@1% FPR | AI Para. (P) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `Z0` Fast-DetectGPT *(Zero-Shot)* | 0.4704 | — | 0.5016 | 0.8088 | 0.0119 | 0.2897 |
+| `Z1` Log-Likelihood *(Zero-Shot)* | 0.5355 | — | 0.6082 | 0.7836 | 0.0052 | 0.4404 |
 | `R01` TF-IDF+SVM | 0.8948 | — | 0.9589 | 0.9538 | 0.6224 | 0.6544 |
 | `R02` TextCNN | 0.8912 | 0.8936 ± 0.0027 | 0.9637 | 0.9712 | 0.6486 | 0.6061 |
 | `R03` BiLSTM | 0.8743 | 0.8666 ± 0.0073 | 0.9427 | 0.9173 | 0.5200 | 0.6691 |
@@ -18,7 +20,8 @@ This branch (`feat/binary-ca-peft-kd`) hosts the **2-label (`Human` vs. `AI`) pa
 | `R05` Hybrid PhoBERT | 0.9504 | **0.9543 ± 0.0044** | 0.9901 | 0.9772 | 0.8568 | 0.8234 |
 | **`S3` CA-PEFT-KD (Ours)** | **0.9574** | 0.9542 ± 0.0029 | **0.9929** | 0.9796 | **0.8715** | **0.8444** |
 
-- **Paired document-cluster bootstrap (10,000 resamples, 37 Test theses):** `S3` vs `R04` `+1.35%` (`p = 0.0004`); `S3` vs `R05` `+0.70%` (`p = 0.0026`); `S3` vs Teacher `T2` (`Qwen2.5-3B DoRA`, `0.9353`) `+2.20%` (`p = 0.0002`).
+- **Paired document-cluster bootstrap (10,000 resamples, 37 Test theses):** `S3` vs `R04` `+1.35%` (`p = 0.0004`); `S3` vs `R05` `+0.70%` (`p = 0.0026`); `S3` vs `S5` (`Hybrid CA-PEFT-KD`, `T1 LoRA`, `0.9514`, 3-seed `0.9537 ± 0.0023`) `+0.60%` (`p = 0.0036`); `S3` vs Teacher `T2` (`Qwen2.5-3B DoRA`, `0.9353`) `+2.20%` (`p = 0.0002`).
+- **Shortcut audits (`S3` Macro-F1):** `No-"Trong"` (`n=8,289`) = **`0.9454`** (`#1`, smallest drop `-1.20%`); `Len 80–140` (`n=4,544`) = **`0.9580`** (`+0.06%`).
 - **Deployment efficiency:** Distilled `PhoBERT-v2` (`134M`, `0.439 ms/passage`) vs `Qwen2.5-3B DoRA` (`3.09B`, `8.103 ms/passage`) → **`22.97×` smaller** and **`18.48×` faster**.
 - **4 clean 2-label CS evaluation suites (`S3` Macro-F1):** `Standard Test = 0.9574` · `Paraphrase-Only = 0.9228` · `Short 2-Sentence = 0.9270` · `Adv-Humanized = 0.7992` *(where `R05 Hybrid` achieves `0.8268`)*.
 

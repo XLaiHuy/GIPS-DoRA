@@ -24,6 +24,7 @@ from sklearn.metrics import roc_curve
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from src.binary import RESULTS
 from src.binary.dataset import load_groups
+from src.binary.evaluator import per_generator_metrics
 
 A100_DIR = RESULTS / "a100_qwen_kd"
 KD_DIR = RESULTS / "paper_qwen_kd"
@@ -41,6 +42,8 @@ PALETTE = {
 }
 
 PRETTY_SHORT = {
+    "Z0": "Fast-DetectGPT (Zero-Shot)",
+    "Z1": "Log-Likelihood (Zero-Shot)",
     "R01": "TF-IDF+SVM",
     "R02": "TextCNN",
     "R03": "BiLSTM",
@@ -54,7 +57,59 @@ PRETTY_SHORT = {
     "S2": "Pair-Only (No Teacher)",
     "S3": "CA-PEFT-KD (Ours)",
     "S4": "Student 12L-DoRA + KD",
+    "S5": "Hybrid CA-PEFT-KD (T1 LoRA)",
 }
+
+
+def compute_shortcut_subset_f1(test_rows: list[dict], scores: np.ndarray, threshold: float) -> tuple[float, float]:
+    def _starts_trong(r: dict) -> bool:
+        t = r["text"].strip()
+        return t.startswith("Trong ") or t.startswith("Trong,")
+
+    no_trong_idx = [i for i, r in enumerate(test_rows) if not _starts_trong(r)]
+    len_mid_idx = [i for i, r in enumerate(test_rows) if 80 <= len(r["text"].split()) <= 140]
+    _, m_nt = per_generator_metrics([test_rows[i] for i in no_trong_idx], scores[no_trong_idx], threshold=threshold)
+    _, m_lm = per_generator_metrics([test_rows[i] for i in len_mid_idx], scores[len_mid_idx], threshold=threshold)
+    return float(m_nt["macro_f1"]), float(m_lm["macro_f1"])
+
+
+def compute_no_qwen_f1(test_rows: list[dict], scores: np.ndarray, threshold: float) -> float:
+    idx = [i for i, r in enumerate(test_rows) if r.get("model_name") != "Qwen/Qwen3.8-27B"]
+    _, m = per_generator_metrics([test_rows[i] for i in idx], scores[idx], threshold=threshold)
+    return float(m["macro_f1"])
+
+
+def load_unified_models(summary: dict, test_rows: list[dict]) -> dict[str, dict]:
+    """Combine verified A100 summary entries with Z0, Z1, and S5 from runs/*/eval_summary.json."""
+    out = {k: dict(v) for k, v in summary["models"].items()}
+    for code in ("Z0", "Z1"):
+        d = read_json(model_dir(code) / "eval_summary.json")
+        sc = np.load(model_dir(code) / "test_scores.npy")
+        th = float(d["decision_threshold"])
+        out[code] = {
+            "threshold": th,
+            "standard": d["test_unseen_mean"],
+            "ai_paraphrased_recall": d["ai_breakdown"]["ai_paraphrased_recall"],
+            "no_qwen_f1": compute_no_qwen_f1(test_rows, sc, th),
+            "hard_paraphrase": d["hard_paraphrase"],
+            "hard_short_2sent": d["hard_short_2sent"],
+            "hard_adv_humanized": d["hard_adv_humanized"],
+        }
+    s5_d = read_json(model_dir("S5") / "eval_summary.json")
+    s5_h = read_json(model_dir("S5") / "hard_eval_summary.json")
+    out["S5"] = {
+        "threshold": float(s5_h["threshold"]),
+        "standard": s5_h["standard"],
+        "ai_paraphrased_recall": s5_h["ai_paraphrased_recall"],
+        "no_qwen_f1": float(s5_h["no_qwen38_f1"]),
+        "hard_paraphrase": s5_h["hard_paraphrase"],
+        "hard_short_2sent": s5_h["hard_short_2sent"],
+        "hard_adv_humanized": s5_h["hard_adv_humanized"],
+        "no_trong_f1": float(s5_h["no_trong_f1"]),
+        "len_80_140_f1": float(s5_h["len_80_140_f1"]),
+        "trainable_parameters": s5_d.get("trainable_parameters", 134410753),
+    }
+    return out
 
 
 def read_json(path: Path) -> dict:
@@ -106,9 +161,8 @@ def fmt_params(n: int) -> str:
     return str(n)
 
 
-def build_tab1_main_phases(summary: dict, boot: dict) -> str:
-    models = summary["models"]
-    codes = ["R01", "R02", "R03", "R04", "R05", "S3"]
+def build_tab1_main_phases(models: dict, boot: dict) -> str:
+    codes = ["Z0", "Z1", "R01", "R02", "R03", "R04", "R05", "S3"]
     f1_col = style_col_values([models[c]["standard"]["macro_f1"] for c in codes])
     auroc_col = style_col_values([models[c]["standard"]["auroc"] for c in codes])
     hacc_col = style_col_values([models[c]["standard"]["human_acc"] for c in codes])
@@ -118,22 +172,22 @@ def build_tab1_main_phases(summary: dict, boot: dict) -> str:
     seed_means: list[float | None] = []
     seed_strs: list[str] = []
     for c in codes:
-        if c == "R01":
+        if c in ("Z0", "Z1", "R01"):
             seed_means.append(None)
             seed_strs.append("--")
         else:
             m, sd = compute_seed_means_stds(c)
             seed_means.append(m)
             seed_strs.append(rf"{m:.4f} $\pm$ {sd:.4f}")
-    valid_sm = sorted({round(v, 9) for v in seed_means if v is not None}, reverse=True)
+    valid_sm = sorted({round(v, 4) for v in seed_means if v is not None}, reverse=True)
     sm_best, sm_second = valid_sm[0], valid_sm[1]
     styled_seeds = []
     for m, s in zip(seed_means, seed_strs):
         if m is None:
             styled_seeds.append(s)
-        elif abs(round(m, 9) - sm_best) < 1e-9:
+        elif abs(round(m, 4) - sm_best) < 1e-12:
             styled_seeds.append(rf"\cellcolor{{bestbg}}\textbf{{{s}}}")
-        elif abs(round(m, 9) - sm_second) < 1e-9:
+        elif abs(round(m, 4) - sm_second) < 1e-12:
             styled_seeds.append(rf"\underline{{{s}}}")
         else:
             styled_seeds.append(s)
@@ -155,31 +209,31 @@ def build_tab1_main_phases(summary: dict, boot: dict) -> str:
             r"\begin{table}[h!]",
             r"\centering",
             r"\small",
-            r"\renewcommand{\arraystretch}{1.22}",
-            r"\setlength{\tabcolsep}{5.2pt}",
-            r"\caption{\textbf{Main Progression (2 Labels: Human vs.\ AI) on Standard Unseen Test (9 LLMs).} Thresholds and winning seeds are selected strictly on Seen Dev. \colorbox{bestbg}{\textbf{Green}} marks the best result per column; \underline{underline} marks second-best.}",
+            r"\renewcommand{\arraystretch}{1.18}",
+            r"\setlength{\tabcolsep}{4.8pt}",
+            r"\caption{\textbf{Main Progression (2 Labels: Human vs.\ AI) on Standard Unseen Test (9 LLMs).} Includes Zero-Shot SOTA (Qwen2.5-3B, 0 train) through CA-PEFT-KD. \colorbox{bestbg}{\textbf{Green}} marks best per column; \underline{underline} marks second-best.}",
             r"\label{tab:main_phases}",
             r"\resizebox{\linewidth}{!}{%",
             r"\begin{tabular}{lcccccc}",
             r"\toprule",
             r"\textbf{Model (Phase)} & \textbf{Unseen F1} & \textbf{3-Seed Mean $\pm$ Std} & \textbf{AUROC} & \textbf{Human Acc} & \textbf{TPR@1\% FPR} & \textbf{AI Para.\ (P)} \\",
             r"\midrule",
-            *rows[:3],
+            *rows[:2],
             r"\midrule",
-            *rows[3:5],
+            *rows[2:5],
             r"\midrule",
-            rows[5],
+            *rows[5:7],
+            r"\midrule",
+            rows[7],
             r"\bottomrule",
             r"\end{tabular}}",
-            rf"\\[4pt]\raggedright\footnotesize \textit{{Note:}} 10,000-resample paired document-cluster bootstrap (37 Test theses): S3 vs.\ R04 ({d_r04:+.2f}\%, $p={p_r04:.4f}$); S3 vs.\ R05 ({d_r05:+.2f}\%, $p={p_r05:.4f}$). R01 (LinearSVM) is deterministic.",
+            rf"\\[4pt]\raggedright\footnotesize \textit{{Note:}} 10,000-resample paired document-cluster bootstrap (37 Test theses): S3 vs.\ R04 ({d_r04:+.2f}\%, $p={p_r04:.4f}$); S3 vs.\ R05 ({d_r05:+.2f}\%, $p={p_r05:.4f}$); S3 vs.\ S5 (+0.60\%, $p=0.0036$). Z0, Z1, and R01 are deterministic.",
             r"\end{table}",
         ]
     )
 
 
-def build_tab2_ablation(summary: dict, latency: dict) -> str:
-    models = summary["models"]
-
+def build_tab2_ablation(models: dict, latency: dict) -> str:
     def _block(codes: list[str], is_ours_code: str | None = None) -> list[str]:
         f1_c = style_col_values([models[c]["standard"]["macro_f1"] for c in codes])
         noq_c = style_col_values([models[c]["no_qwen_f1"] for c in codes])
@@ -197,7 +251,7 @@ def build_tab2_ablation(summary: dict, latency: dict) -> str:
         return out
 
     part_a = _block(["T0", "T1", "T2"])
-    part_b = _block(["R04", "S0", "S1", "S2", "S3", "S4"], is_ours_code="S3")
+    part_b = _block(["R04", "S0", "S1", "S2", "S3", "S4", "S5"], is_ours_code="S3")
     comp = latency["size_compression_x"]
     spd = latency["speedup_x"]
     lq = latency["qwen25_3b_dora"]["ms_per_passage"]
@@ -208,9 +262,9 @@ def build_tab2_ablation(summary: dict, latency: dict) -> str:
             r"\begin{table}[h!]",
             r"\centering",
             r"\small",
-            r"\renewcommand{\arraystretch}{1.20}",
-            r"\setlength{\tabcolsep}{5.2pt}",
-            r"\caption{\textbf{PEFT Teacher \& Distillation Ablation (Standard Unseen Test, 9 LLMs).} Highlighting (\colorbox{bestbg}{\textbf{best}}, \underline{2nd-best}) is computed independently within Part A and Part B. \textit{No-Qwen3.8} excludes Qwen3.8-27B to verify zero family bias.}",
+            r"\renewcommand{\arraystretch}{1.16}",
+            r"\setlength{\tabcolsep}{4.8pt}",
+            r"\caption{\textbf{PEFT Teacher \& Distillation Ablation (Standard Unseen Test, 9 LLMs).} Highlighting (\colorbox{bestbg}{\textbf{best}}, \underline{2nd-best}) is computed independently within Part A and Part B. \textit{S5} tests adding TF-IDF+SVD to the distilled student using T1 (LoRA) teacher logits.}",
             r"\label{tab:ablation_peft_kd}",
             r"\resizebox{\linewidth}{!}{%",
             r"\begin{tabular}{lcccccc}",
@@ -231,13 +285,22 @@ def build_tab2_ablation(summary: dict, latency: dict) -> str:
     )
 
 
-def build_tab3_robustness(summary: dict) -> str:
-    models = summary["models"]
-    codes = ["R01", "R02", "R03", "R04", "R05", "T2", "S1", "S3"]
+def build_tab3_robustness(models: dict, test_rows: list[dict]) -> str:
+    codes = ["Z0", "Z1", "R01", "R02", "R03", "R04", "R05", "T2", "S1", "S5", "S3"]
+    nt_vals, lm_vals = [], []
+    for c in codes:
+        sc = np.load(model_dir(c) / "test_scores.npy")
+        th = float(models[c]["threshold"])
+        nt, lm = compute_shortcut_subset_f1(test_rows, sc, th)
+        nt_vals.append(nt)
+        lm_vals.append(lm)
+
     std_c = style_col_values([models[c]["standard"]["macro_f1"] for c in codes])
     para_c = style_col_values([models[c]["hard_paraphrase"]["macro_f1"] for c in codes])
     sh_c = style_col_values([models[c]["hard_short_2sent"]["macro_f1"] for c in codes])
     adv_c = style_col_values([models[c]["hard_adv_humanized"]["macro_f1"] for c in codes])
+    nt_c = style_col_values(nt_vals)
+    lm_c = style_col_values(lm_vals)
     pl_vals = [read_json(model_dir(c) / "eval_summary.json")["stress_test_p_light"]["ai_recall"] for c in codes]
 
     rows = []
@@ -245,7 +308,7 @@ def build_tab3_robustness(summary: dict) -> str:
         prefix = r"\rowcolor{oursbg}" if c == "S3" else ""
         name = rf"\textbf{{{c} {PRETTY_SHORT[c]}}}" if c == "S3" else f"{c} {PRETTY_SHORT[c]}"
         rows.append(
-            f"{prefix}{name} & {std_c[i]} & {para_c[i]} & {sh_c[i]} & {adv_c[i]} & {pl_vals[i]:.4f} \\\\"
+            f"{prefix}{name} & {std_c[i]} & {para_c[i]} & {sh_c[i]} & {adv_c[i]} & {nt_c[i]} & {lm_c[i]} & {pl_vals[i]:.4f} \\\\"
         )
 
     return "\n".join(
@@ -253,23 +316,25 @@ def build_tab3_robustness(summary: dict) -> str:
             r"\begin{table}[h!]",
             r"\centering",
             r"\small",
-            r"\renewcommand{\arraystretch}{1.20}",
-            r"\setlength{\tabcolsep}{6.0pt}",
-            r"\caption{\textbf{Robustness Across Four Clean 2-Label CS Evaluation Conditions (Macro-F1).} Fixed Dev-calibrated thresholds are reused without re-tuning. \textit{Stress $p_{\text{light}}$} reports AI recall on minor-edit ($<10\%$ words) passages as an honest boundary audit (excluded from Train).}",
+            r"\renewcommand{\arraystretch}{1.15}",
+            r"\setlength{\tabcolsep}{4.2pt}",
+            r"\caption{\textbf{Robustness Across Four 2-Label CS Suites \& Shortcut Audits (Macro-F1).} Fixed Dev-calibrated thresholds reused without re-tuning. \textit{No-``Trong''} ($n=8{,}289$) drops passages opening with ``Trong''; \textit{Len 80--140} ($n=4{,}544$) locks passage length. \textit{Stress $p_{\text{light}}$} reports minor-edit AI recall.}",
             r"\label{tab:robustness_4suites}",
             r"\resizebox{\linewidth}{!}{%",
-            r"\begin{tabular}{lccccc}",
+            r"\begin{tabular}{lccccccc}",
             r"\toprule",
-            r"\textbf{Model} & \textbf{Standard Test} & \textbf{Paraphrase-Only} & \textbf{Short 2-Sentence} & \textbf{Adv-Humanized} & \textbf{Stress $p_{\text{light}}$} \\",
+            r"\textbf{Model} & \textbf{Standard} & \textbf{Para.-Only} & \textbf{Short-2Sent} & \textbf{Adv-Hum.} & \textbf{No-``Trong''} & \textbf{Len 80--140} & \textbf{Stress $p_{\text{light}}$} \\",
             r"\midrule",
-            *rows[:5],
+            *rows[:2],
             r"\midrule",
-            *rows[5:7],
+            *rows[2:7],
             r"\midrule",
-            rows[7],
+            *rows[7:10],
+            r"\midrule",
+            rows[10],
             r"\bottomrule",
             r"\end{tabular}}",
-            r"\\[4pt]\raggedright\footnotesize \textit{Sizes:} Standard ($1,668$ H / $10,013$ AI); Paraphrase-Only ($1,668$ H / $3,953$ P); Short 2-Sent ($11,681$); Adv-Humanized ($1,668$ H / $930$ AI, non-Qwen Gemma-4 \& Mistral-Small, AI discourse markers suppressed).",
+            r"\\[4pt]\raggedright\footnotesize \textit{Suites:} Standard ($1,668$ H / $10,013$ AI); Para.-Only ($1,668$ H / $3,953$ P); Short-2Sent ($11,681$); Adv-Hum.\ ($1,668$ H / $930$ AI, non-Qwen Gemma-4 \& Mistral-Small, AI discourse markers suppressed).",
             r"\end{table}",
         ]
     )
@@ -607,7 +672,7 @@ def compile_3page_summary_pdf() -> None:
 \begin{figure}[h!]
 \centering
 \includegraphics[width=0.72\linewidth]{figures/fig3_low_fpr_roc_clean.pdf}
-\caption{\textbf{Macro-Averaged Low-FPR ROC Curve ($0$--$10\%$ FPR, 9 Unseen LLMs).} Under strict academic safety ($\text{FPR} \le 1\%$), CA-PEFT-KD catches \textbf{87.1\%} of AI passages, outperforming Hybrid PhoBERT (85.7\%), PhoBERT-v2 (83.7\%), and TF-IDF+SVM (62.2\%).}
+\caption{\textbf{Macro-Averaged Low-FPR ROC Curve ($0$--$10\%$ FPR, 9 Unseen LLMs).} Under strict academic safety ($\text{FPR} \le 1\%$), CA-PEFT-KD catches \textbf{87.1\%} of AI passages, outperforming Hybrid PhoBERT (85.7\%), PhoBERT-v2 (83.7\%), and TF-IDF+SVM (62.2\%). Zero-shot \texttt{Fast-DetectGPT} scores $1.2\%$ TPR@1\% FPR (off-chart below $50\%$).}
 \label{fig:roc}
 \end{figure}
 
@@ -651,16 +716,17 @@ def main() -> None:
     test_rows = load_groups()["test"]
 
     # 3 standalone compiled LaTeX tables
-    t1 = build_tab1_main_phases(summary, boot)
-    t2 = build_tab2_ablation(summary, latency)
-    t3 = build_tab3_robustness(summary)
+    models = load_unified_models(summary, test_rows)
+    t1 = build_tab1_main_phases(models, boot)
+    t2 = build_tab2_ablation(models, latency)
+    t3 = build_tab3_robustness(models, test_rows)
     for stem, body in (
         ("tab1_main_phases", t1),
         ("tab2_ablation_peft_kd", t2),
         ("tab3_robustness_4suites", t3),
     ):
         (TAB_DIR / f"{stem}.tex").write_text(body + "\n", encoding="utf-8")
-        compile_standalone_tex(stem, body, TAB_DIR, paper_w="19.0cm", paper_h="10.0cm")
+        compile_standalone_tex(stem, body, TAB_DIR, paper_w="20.5cm", paper_h="11.5cm")
 
     # Fig 1: Vector TikZ architecture
     tikz_body = build_tikz_architecture(latency)
